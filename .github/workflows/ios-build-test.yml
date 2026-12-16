@@ -1,0 +1,43 @@
+name: MedVault iOS Build and Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout AutoTest Branch
+        uses: actions/checkout@v4
+        with:
+          ref: AutoTest
+          persist-credentials: false
+
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: Build and Test MedVault
+        run: |
+          set -o pipefail
+          xcodebuild clean test \
+            -project MedVault.xcodeproj \
+            -scheme MedVault \
+            -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=latest' \
+            -parallel-testing-enabled NO \
+            -resultBundlePath TestResults.xcresult \
+            2>&1 | tee test-output.log
+
+      - name: Upload Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: MedVault-Test-Results
+          path: |
+            TestResults.xcresult
+            test-output.log
+          retention-days: 7
