@@ -1,0 +1,34 @@
+name: Mac Server Connection Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-mac:
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 5
+
+    steps:
+      - name: Check Mac Server
+        run: hostname
+
+      - name: Check macOS Version
+        run: sw_vers
+
+      - name: Check Architecture
+        run: uname -m
+
+      - name: Check Xcode Version
+        run: xcodebuild -version
+
+      - name: Check Swift Version
+        run: swift --version
+
+      - name: Check Available Simulators
+        run: xcrun simctl list devices available
+
+      - name: Check Available Storage
+        run: df -h /
