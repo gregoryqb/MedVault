@@ -21,6 +21,18 @@ jobs:
       - name: Check Xcode
         run: xcodebuild -version
 
+      - name: Launch Simulator Visually
+        run: |
+          echo "Starting iPhone 17 Pro Simulator"
+
+          xcrun simctl bootstatus "iPhone 17 Pro" -b
+
+          open -a Simulator
+
+          sleep 5
+
+          xcrun simctl list devices booted
+          
       - name: Build and Test MedVault
         run: |
           set -o pipefail
